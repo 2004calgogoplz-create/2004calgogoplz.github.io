@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>미루지말고 하자..</title>
+    <style>
+        @import url('//spoqa.github.io/spoqa-han-sans/css/SpoqaHanSansNeo.css');
+        :root { 
+            --main-red: #ff4d4d; --fire-orange: #ff8c00; --deep-black: #0a0a0a; 
+            --pure-white: #ffffff; --gray-line: #2a2a2a; --card-bg: #1a1a1a;
+            --table-head: #bdbcbc; --sub-date: #888888;
+        }
+        * { font-family: 'Spoqa Han Sans Neo', sans-serif; box-sizing: border-box; }
+        body, html { margin: 0; padding: 0; background: var(--deep-black); color: var(--pure-white); overflow: hidden; }
+
+        #landing-page { height: 100vh; width: 100vw; display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--deep-black); position: fixed; z-index: 1000; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .beaver-container { position: relative; width: 380px; text-align: center; margin-bottom: 20px; }
+        .beaver-img { width: 100%; border-radius: 40px; border: 4px solid var(--main-red); box-shadow: 0 0 30px var(--main-red); }
+        .fire-glow { position: absolute; bottom: -40px; width: 120%; height: 150px; left: -10%; background: radial-gradient(ellipse at bottom, var(--fire-orange), var(--main-red), transparent 70%); filter: blur(20px); opacity: 0.8; animation: roar 0.6s infinite alternate; }
+        @keyframes roar { from { opacity: 0.6; transform: scale(1); } to { opacity: 1; transform: scale(1.05); } }
+        #landing-page h1 { font-size: 3.5rem; font-weight: 900; z-index: 10; text-shadow: 0 0 20px var(--main-red); margin: 20px 0; }
+        .get-started { padding: 18px 70px; font-size: 1.3rem; background: var(--main-red); color: white; border-radius: 50px; cursor: pointer; font-weight: 800; z-index: 10; border: none; }
+
+        #app-container { display: flex; opacity: 0; visibility: hidden; transition: opacity 0.2s; }
+        nav { width: 260px; height: 100vh; position: fixed; padding: 50px 20px; background: linear-gradient(180deg, var(--main-red), #b30000); z-index: 10; }
+        .nav-logo { font-weight: 900; font-size: 1.6rem; margin-bottom: 30px; text-align: center; border-bottom: 2px solid rgba(255,255,255,0.2); padding-bottom: 15px; }
+        .nav-item { padding: 15px 20px; margin-bottom: 10px; border-radius: 12px; cursor: pointer; color: rgba(255, 255, 255, 0.7); font-weight: 700; }
+        .nav-item.active { background: var(--deep-black); color: var(--pure-white); }
+        
+        main { margin-left: 260px; flex: 1; padding: 60px 80px; max-width: 1200px; height: 100vh; overflow-y: auto; }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        .card { background: var(--card-bg); border-radius: 25px; padding: 30px; margin-bottom: 25px; border: 1px solid var(--gray-line); }
+        .card-header { cursor: pointer; }
+        .toggle-icon { transition: transform 0.2s; color: var(--main-red); font-size: 0.8rem; }
+        .collapsed .toggle-icon { transform: rotate(-90deg); }
+        .card-content { display: block; }
+        .collapsed .card-content { display: none; }
+
+        .header-top { display: flex; justify-content: space-between; align-items: center; }
+        .percent-text { color: var(--fire-orange); font-weight: 900; font-size: 1.1rem; }
+        .progress-container { background: #333; border-radius: 100px; height: 8px; margin: 15px 0; overflow: hidden; }
+        .progress-bar { background: linear-gradient(90deg, var(--main-red), var(--fire-orange)); height: 100%; transition: width 0.3s; }
+        
+        input { padding: 10px 15px; border-radius: 10px; border: 1px solid var(--gray-line); background: #222; color: white; outline: none; }
+        .btn-add { background: var(--main-red); color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 800; }
+        .d-day-badge { background: var(--main-red); color: white; padding: 2px 6px; border-radius: 5px; font-size: 0.7rem; margin-left: 8px; font-weight: 900; }
+        .sub-date-text { color: var(--sub-date); font-size: 0.8rem; margin-left: 8px; }
+
+        /* [수정 텍스트 스타일] */
+        .edit-text-btn { background:none; border:none; color: #666; cursor:pointer; font-size: 0.75rem; margin-left: 10px; font-weight: bold; text-decoration: underline; }
+        .edit-text-btn:hover { color: var(--fire-orange); }
+
+        /* [커스텀 팝업 모달] */
+        #modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; z-index: 2000; justify-content: center; align-items: center; }
+        .modal-content { background: #1e1e1e; padding: 40px; border-radius: 30px; border: 2px solid var(--main-red); width: 450px; text-align: center; box-shadow: 0 0 50px rgba(255,77,77,0.3); }
+        .modal-content h3 { margin-top: 0; margin-bottom: 25px; color: var(--main-red); }
+        .modal-content input { width: 100%; margin-bottom: 15px; padding: 15px; font-size: 1rem; }
+        .modal-btns { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+        .btn-save { background: var(--main-red); color: white; border: none; padding: 12px 30px; border-radius: 10px; cursor: pointer; font-weight: 800; }
+        .btn-cancel { background: #444; color: white; border: none; padding: 12px 30px; border-radius: 10px; cursor: pointer; font-weight: 800; }
+
+        .special-banner { display: block; background: linear-gradient(45deg, #ffd700, #ff8c00); padding: 25px; border-radius: 20px; color: black; text-decoration: none; font-weight: 900; text-align: center; font-size: 1.2rem; margin-bottom: 30px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { color: var(--table-head); padding: 15px; border-bottom: 2px solid var(--gray-line); font-weight: 800; }
+        td { color: var(--pure-white); padding: 15px; text-align: center; border-bottom: 1px solid var(--gray-line); }
+        .btn-del { background: none; border: none; color: #444; cursor: pointer; font-size: 1rem; }
+    </style>
+</head>
+<body>
+
+<div id="modal-overlay">
+    <div class="modal-content">
+        <h3 id="modal-title">수정하기</h3>
+        <input type="text" id="modal-input-1" placeholder="제목">
+        <input type="text" id="modal-input-2" placeholder="날짜 (yy.mm.dd)">
+        <div class="modal-btns">
+            <button class="btn-save" id="modal-confirm">저장</button>
+            <button class="btn-cancel" onclick="closeModal()">취소</button>
+        </div>
+    </div>
+</div>
+
+<div id="landing-page">
+    <div class="beaver-container"><div class="fire-glow"></div><img src="https://pbs.twimg.com/media/Gm5Qn0-bkAAfpe8?format=jpg&name=medium" class="beaver-img"></div>
+    <h1>미루지말고 하자..</h1>
+    <button class="get-started" onclick="startApp()">즉시 입장</button>
+</div>
+
+<div id="app-container">
+    <nav>
+        <div class="nav-logo">::</div>
+        <div class="nav-item" onclick="goHome()">Home</div>
+        <div class="nav-item active" onclick="showSection('spec', this)">관리</div>
+        <div class="nav-item" onclick="showSection('task', this)">Task</div>
+        <div class="nav-item" onclick="showSection('grade', this)">학점 관리</div>
+        <div class="nav-item" onclick="showSection('job', this)">정보 성지</div>
+    </nav>
+    <main>
+        <section id="spec" class="content-section active">
+            <h2>🏆</h2>
+            <div class="card"><div style="display:flex; gap:10px;"><input type="text" id="s-title" placeholder="업무 명" style="flex:1" onkeydown="keyCheck(event, 'spec')"><input type="text" id="s-date" placeholder="yy.mm.dd" style="flex:0.3" onkeydown="keyCheck(event, 'spec')"><button class="btn-add" onclick="addItem('spec')">추가</button></div></div>
+            <div id="spec-list"></div>
+        </section>
+
+        <section id="task" class="content-section">
+            <h2>✅</h2>
+            <div class="card"><div style="display:flex; gap:10px;"><input type="text" id="t-title" placeholder="업무명" style="flex:1" onkeydown="keyCheck(event, 'tasks')"><input type="text" id="t-date" placeholder="yy.mm.dd" style="flex:0.3" onkeydown="keyCheck(event, 'tasks')"><button class="btn-add" onclick="addItem('tasks')">생성</button></div></div>
+            <div id="task-list"></div>
+        </section>
+
+        <section id="grade" class="content-section">
+            <h2>📊</h2>
+            <div class="card"><div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;"><input type="text" id="g-year" placeholder="학년" onkeydown="keyCheck(event, 'grade')"><input type="text" id="g-sem" placeholder="학기" onkeydown="keyCheck(event, 'grade')"><input type="text" id="g-credit" placeholder="학점" onkeydown="keyCheck(event, 'grade')"><input type="text" id="g-name" placeholder="과목명" onkeydown="keyCheck(event, 'grade')"><input type="text" id="g-grade" placeholder="성적" onkeydown="keyCheck(event, 'grade')"><button class="btn-add" onclick="addGrade()">기록</button></div></div>
+            <table><thead><tr><th>학년</th><th>학기</th><th>학점</th><th>과목명</th><th>성적</th><th>삭제</th></tr></thead><tbody id="grade-table"></tbody></table>
+        </section>
+
+        <section id="job" class="content-section">
+            <h2>🔗 정보</h2>
+            <a href="https://marinebio.pknu.ac.kr/marinebio/4125" target="_blank" class="special-banner">📍 부경대 해양바이오 취업 정보 바로가기</a>
+            <div class="card"><div style="display:flex; gap:10px;"><input type="text" id="l-name" placeholder="사이트명" style="flex:1" onkeydown="keyCheck(event, 'link')"><input type="text" id="l-url" placeholder="URL" style="flex:1" onkeydown="keyCheck(event, 'link')"><button class="btn-add" onclick="addLink()">추가</button></div></div>
+            <div id="link-list" style="display:grid; grid-template-columns:1fr 1fr; gap:15px;"></div>
+        </section>
+    </main>
+</div>
+
+<script>
+    let db = JSON.parse(localStorage.getItem('majesty_modal')) || { spec: [], tasks: [], grades: [], links: [], collapsed: {} };
+    function save() { localStorage.setItem('majesty_modal', JSON.stringify(db)); render(); }
+
+    function keyCheck(e, type) { if(e.key==='Enter') { if(type==='spec'||type==='tasks') addItem(type); else if(type==='grade') addGrade(); else if(type==='link') addLink(); } }
+    
+    function calculateDDay(dateStr) {
+        if (!dateStr || !dateStr.includes('.')) return "";
+        const parts = dateStr.split('.').map(Number);
+        const target = new Date(2000 + parts[0], parts[1] - 1, parts[2]);
+        const diff = target - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+        const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+        return days === 0 ? "D-Day" : (days < 0 ? `D+${Math.abs(days)}` : `D-${days}`);
+    }
+
+    function openModal(title, val1, val2, onConfirm) {
+        document.getElementById('modal-overlay').style.display = 'flex';
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-input-1').value = val1;
+        document.getElementById('modal-input-2').value = val2;
+        document.getElementById('modal-input-2').style.display = val2 === null ? 'none' : 'block';
+        document.getElementById('modal-confirm').onclick = () => {
+            onConfirm(document.getElementById('modal-input-1').value, document.getElementById('modal-input-2').value);
+            closeModal();
+        };
+    }
+    function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; }
+
+    function startApp() { document.getElementById('landing-page').style.transform = 'translateY(-100%)'; document.getElementById('app-container').style.visibility='visible'; document.getElementById('app-container').style.opacity='1'; render(); }
+    function goHome() { document.getElementById('landing-page').style.transform = 'translateY(0)'; }
+    function showSection(id, el) { 
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        document.getElementById(id).classList.add('active'); el.classList.add('active'); 
+    }
+
+    function editMain(type, idx) {
+        openModal("메인 수정", db[type][idx].title, db[type][idx].date, (t, d) => { db[type][idx].title = t; db[type][idx].date = d; save(); });
+    }
+    function editSub(type, idx, sIdx) {
+        openModal("할 일 수정", db[type][idx].subs[sIdx].text, db[type][idx].subs[sIdx].date, (t, d) => { db[type][idx].subs[sIdx].text = t; db[type][idx].subs[sIdx].date = d; save(); });
+    }
+
+    function addItem(type) {
+        const p = type === 'spec' ? 's' : 't';
+        const t = document.getElementById(`${p}-title`).value, d = document.getElementById(`${p}-date`).value;
+        if(t) { db[type].push({ id: Date.now(), title: t, date: d, subs: [] }); document.getElementById(`${p}-title`).value=''; document.getElementById(`${p}-date`).value=''; save(); }
+    }
+    function addSub(type, idx) {
+        const v = document.getElementById(`sub-in-${type}-${idx}`).value, d = document.getElementById(`sub-date-${type}-${idx}`).value;
+        if(v) { db[type][idx].subs.push({ text: v, date: d, done: false }); save(); }
+    }
+    function addGrade() {
+        const n=document.getElementById('g-name').value;
+        if(n) { db.grades.push({year:document.getElementById('g-year').value, sem:document.getElementById('g-sem').value, credit:document.getElementById('g-credit').value, name:n, grade:document.getElementById('g-grade').value}); save(); }
+    }
+    function addLink() {
+        const n = document.getElementById('l-name').value, u = document.getElementById('l-url').value;
+        if(n && u) { db.links.push({name:n, url:u}); save(); }
+    }
+
+    function render() {
+        ['spec', 'tasks'].forEach(type => {
+            document.getElementById(type === 'spec' ? 'spec-list' : 'task-list').innerHTML = db[type].map((item, idx) => {
+                const doneCount = item.subs.filter(s => s.done).length, totalCount = item.subs.length, percent = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+                return `<div class="card ${db.collapsed[item.id] ? 'collapsed' : 'expanded'}">
+                    <div class="card-header" onclick="db.collapsed[${item.id}]=!db.collapsed[${item.id}]; save();">
+                        <div class="header-top">
+                            <h3><span>${item.title} <span class="sub-date-text">${item.date}</span> <span class="d-day-badge">${calculateDDay(item.date)}</span>
+                            <button class="edit-text-btn" onclick="event.stopPropagation(); editMain('${type}', ${idx})">수정</button></span></h3>
+                            <div style="display:flex; align-items:center; gap:10px;"><span class="percent-text">${percent}%</span><span class="toggle-icon">▼</span></div>
+                        </div>
+                        <div class="progress-container"><div class="progress-bar" style="width:${percent}%"></div></div>
+                    </div>
+                    <div class="card-content">
+                        ${item.subs.map((s, si) => `<div style="display:flex; align-items:center; padding:10px 0; border-bottom:1px solid #222;">
+                            <input type="checkbox" ${s.done?'checked':''} onchange="db.${type}[${idx}].subs[${si}].done=!db.${type}[${idx}].subs[${si}].done; save();" style="margin-right:10px;">
+                            <span style="${s.done?'text-decoration:line-through;color:#555':''}">${s.text} <span class="sub-date-text">${s.date}</span> <span class="d-day-badge" style="font-size:0.6rem;">${calculateDDay(s.date)}</span></span>
+                            <button class="edit-text-btn" style="font-size:0.65rem;" onclick="editSub('${type}', ${idx}, ${si})">수정</button>
+                            <button class="btn-del" style="margin-left:auto;" onclick="db.${type}[${idx}].subs.splice(${si},1); save();">✕</button>
+                        </div>`).join('')}
+                        <div style="display:flex; gap:10px; margin-top:20px;">
+                            <input type="text" id="sub-in-${type}-${idx}" placeholder="세부 내용" style="flex:1" onkeydown="if(event.key==='Enter')addSub('${type}',${idx})">
+                            <input type="text" id="sub-date-${type}-${idx}" placeholder="yy.mm.dd" style="flex:0.3" onkeydown="if(event.key==='Enter')addSub('${type}',${idx})">
+                            <button class="btn-add" onclick="addSub('${type}',${idx})">+</button>
+                        </div>
+                        <button class="btn-del" style="width:100%; margin-top:20px; font-size:0.75rem;" onclick="if(confirm('삭제?')){db.${type}.splice(${idx},1); save();}">카드 삭제</button>
+                    </div>
+                </div>`;
+            }).join('');
+        });
+        document.getElementById('grade-table').innerHTML = db.grades.map((g, i) => `<tr><td>${g.year}</td><td>${g.sem}</td><td>${g.credit}</td><td>${g.name}</td><td>${g.grade}</td><td><button class="btn-del" onclick="db.grades.splice(${i},1); save()">✕</button></td></tr>`).join('');
+        document.getElementById('link-list').innerHTML = db.links.map((l, i) => `<div style="background:#222; padding:15px; border-radius:15px; display:flex; justify-content:space-between; align-items:center;"><a href="${l.url}" target="_blank" style="color:white; text-decoration:none; font-weight:bold;">${l.name} →</a><button class="btn-del" onclick="db.links.splice(${i},1); save()">✕</button></div>`).join('');
+    }
+    render();
+</script>
+</body>
+</html>
